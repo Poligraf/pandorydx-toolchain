@@ -302,6 +302,10 @@ endmenu
 
 menu "Graphic libraries and applications (graphic/text)"
 
+menu "Pandora DX packages"
+	source "package/pandora-mali/Config.in"
+endmenu
+
 comment "Graphic applications"
 	source "package/cage/Config.in"
 	source "package/cog/Config.in"
