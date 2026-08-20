@@ -215,6 +215,19 @@ define PANDORA_MALI_INSTALL_TARGET_CMDS
 		$(@D)/libwayland-client.so.0.3.0 \
 		$(STAGING_DIR)/usr/lib/libwayland-client.so.0.3.0
 
+	# Wayland server libraries
+	$(INSTALL) -m 0755 \
+		$(@D)/libwayland-server.so \
+		$(STAGING_DIR)/usr/lib/libwayland-server.so
+
+	$(INSTALL) -m 0755 \
+		$(@D)/libwayland-server.so.0 \
+		$(STAGING_DIR)/usr/lib/libwayland-server.so.0
+
+	$(INSTALL) -m 0755 \
+		$(@D)/libwayland-server.so.0.1.0 \
+		$(STAGING_DIR)/usr/lib/libwayland-server.so.0.1.0
+
 
 
 
