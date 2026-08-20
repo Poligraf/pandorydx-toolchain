@@ -8,8 +8,7 @@ Online documentation can be found at https://buildroot.org/docs.html
 
 If you want to just build the darn thing just do
 
-make pandorydx_defconfig
-
+`make pandorydx_defconfig` then do `make sdk`
 
 To build and use the buildroot stuff, do the following:
 
