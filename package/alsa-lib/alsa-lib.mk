@@ -17,6 +17,8 @@ ALSA_LIB_CONF_OPTS = \
 	--with-alsa-devdir=$(call qstrip,$(BR2_PACKAGE_ALSA_LIB_DEVDIR)) \
 	--with-pcm-plugins="$(call qstrip,$(BR2_PACKAGE_ALSA_LIB_PCM_PLUGINS))" \
 	--with-ctl-plugins="$(call qstrip,$(BR2_PACKAGE_ALSA_LIB_CTL_PLUGINS))"
+ALSA_LIB_DEPENDENCIES += pandora-mali libdrm
+
 
 ifeq ($(BR2_TOOLCHAIN_USES_GLIBC),)
 ALSA_LIB_CONF_OPTS += --without-versioned
