@@ -201,6 +201,22 @@ define PANDORA_MALI_INSTALL_TARGET_CMDS
 		$(@D)/libmali-utgard-400-r7p0-r1p1-wayland.so \
 		$(TARGET_DIR)/usr/lib/libwayland-egl.so.1
 
+	# install libwayland client (apparently needed for compiling retroarch)
+
+	$(INSTALL) -m 0755 \
+		$(@D)/libwayland-client.so \
+		$(STAGING_DIR)/usr/lib/libwayland-client.so
+
+	$(INSTALL) -m 0755 \
+		$(@D)/libwayland-client.so.0 \
+		$(STAGING_DIR)/usr/lib/libwayland-client.so.0
+
+	$(INSTALL) -m 0755 \
+		$(@D)/libwayland-client.so.0.3.0 \
+		$(STAGING_DIR)/usr/lib/libwayland-client.so.0.3.0
+
+
+
 
 	# EGL headers
 	$(INSTALL) -d $(TARGET_DIR)/usr/include/EGL
