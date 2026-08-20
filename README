@@ -5,6 +5,12 @@ The documentation can be found in docs/manual. You can generate a text
 document with 'make manual-text' and read output/docs/manual/manual.text.
 Online documentation can be found at https://buildroot.org/docs.html
 
+
+If you want to just build the darn thing just do
+
+make pandorydx_defconfig
+
+
 To build and use the buildroot stuff, do the following:
 
 1) run 'make menuconfig'

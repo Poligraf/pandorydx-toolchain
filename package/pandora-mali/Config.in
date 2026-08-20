@@ -1,0 +1,26 @@
+config BR2_PACKAGE_PANDORA_MALI
+	bool "Pandora DX Mali-400 userspace driver"
+	depends on BR2_arm
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	select BR2_PACKAGE_HAS_LIBEGL
+	select BR2_PACKAGE_HAS_LIBGLES
+	select BR2_PACKAGE_HAS_LIBGBM
+	select BR2_PACKAGE_LIBDRM
+	select BR2_PACKAGE_LIBGBM_HAS_FEATURE_DMA_BUF
+	help
+	  Proprietary Mali-400 Utgard userspace driver for the
+	  Rockchip RK3128 Pandora DX board.
+
+if BR2_PACKAGE_PANDORA_MALI
+
+config BR2_PACKAGE_PROVIDES_LIBEGL
+	default "pandora-mali"
+
+config BR2_PACKAGE_PROVIDES_LIBGLES
+	default "pandora-mali"
+
+config BR2_PACKAGE_PROVIDES_LIBGBM
+	default "pandora-mali"
+
+endif
