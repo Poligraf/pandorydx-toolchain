@@ -13,8 +13,7 @@ LIBDRM_INSTALL_STAGING = YES
 
 LIBDRM_DEPENDENCIES = \
 	libpthread-stubs \
-	host-pkgconf \
-	pandora-mali 
+	host-pkgconf 
 
 LIBDRM_CONF_OPTS = \
 	-Dcairo-tests=disabled \

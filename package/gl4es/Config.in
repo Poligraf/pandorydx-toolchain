@@ -1,0 +1,12 @@
+config BR2_PACKAGE_GL4ES
+	bool "gl4es"
+	depends on BR2_arm || BR2_armeb
+	depends on BR2_PACKAGE_PANDORA_MALI
+	help
+	  GL4ES is an OpenGL 2.1/1.5 to GLES 2.0/1.1 translation
+	  library — lets OpenGL apps run against a GLES-only driver.
+
+	  Requires the Mali GLESv2/EGL blob (pandora-mali) as the
+	  actual GL implementation it translates onto.
+
+	  https://github.com/ptitSeb/gl4es

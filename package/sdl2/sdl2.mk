@@ -11,7 +11,17 @@ SDL2_LICENSE = Zlib
 SDL2_LICENSE_FILES = COPYING.txt
 SDL2_INSTALL_STAGING = YES
 SDL2_CONFIG_SCRIPTS = sdl2-config
-SDL2_DEPENDENCIES += pandora-mali libdrm eudev
+SDL2_DEPENDENCIES += libdrm eudev
+
+
+ifeq ($(BR2_ARM_CPU_HAS_NEON),y)
+SDL2_ARCHFLAGS = -mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard -fomit-frame-pointer
+SDL2_CONF_OPTS += --enable-video-opengles2
+else
+SDL2_ARCHFLAGS =
+endif
+
+SDL2_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) $(SDL2_ARCHFLAGS) -O3 -flto" LDFLAGS="-flto"
 
 SDL2_CONF_OPTS += \
 	--disable-rpath \
