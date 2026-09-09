@@ -38,11 +38,26 @@ SDL_IMAGE_CONF_OPTS = \
 	--enable-xpm=$(if $(BR2_PACKAGE_SDL_IMAGE_XPM),yes,no) \
 	--enable-xv=$(if $(BR2_PACKAGE_SDL_IMAGE_XV),yes,no)
 
+ifeq ($(BR2_PACKAGE_SDL12_COMPAT),y)
+SDL_IMAGE_DEPENDENCIES = sdl12-compat \
+	$(if $(BR2_PACKAGE_SDL_IMAGE_JPEG),jpeg) \
+	$(if $(BR2_PACKAGE_SDL_IMAGE_PNG),libpng) \
+	$(if $(BR2_PACKAGE_SDL_IMAGE_TIFF),tiff) \
+	$(if $(BR2_PACKAGE_SDL_IMAGE_WEBP),webp)
+
+SDL_IMAGE_CONF_ENV += \
+	CPPFLAGS="$(TARGET_CPPFLAGS) -I$(STAGING_DIR)/usr/include/SDL" \
+	LIBS="-L$(STAGING_DIR)/usr/lib -lSDL -lm"
+else
 SDL_IMAGE_DEPENDENCIES = sdl \
 	$(if $(BR2_PACKAGE_SDL_IMAGE_JPEG),jpeg) \
 	$(if $(BR2_PACKAGE_SDL_IMAGE_PNG),libpng) \
 	$(if $(BR2_PACKAGE_SDL_IMAGE_TIFF),tiff) \
 	$(if $(BR2_PACKAGE_SDL_IMAGE_WEBP),webp)
+endif
+
+
+
 
 HOST_SDL_IMAGE_CONF_OPTS = \
 	--with-sdl-prefix=$(HOST_DIR) \

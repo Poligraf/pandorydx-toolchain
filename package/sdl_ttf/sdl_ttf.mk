@@ -12,7 +12,20 @@ SDL_TTF_LICENSE = Zlib
 SDL_TTF_LICENSE_FILES = COPYING
 
 SDL_TTF_INSTALL_STAGING = YES
+ifeq ($(BR2_PACKAGE_SDL12_COMPAT),y)
+SDL_TTF_DEPENDENCIES = sdl12-compat freetype
+
+SDL_TTF_CONF_ENV += \
+	CPPFLAGS="$(TARGET_CPPFLAGS) -I$(STAGING_DIR)/usr/include/SDL" \
+	LIBS="-L$(STAGING_DIR)/usr/lib -lSDL -lm" \
+	SDL_CFLAGS="-I$(STAGING_DIR)/usr/include/SDL" \
+	SDL_LIBS="-L$(STAGING_DIR)/usr/lib -lSDL"
+
+else
 SDL_TTF_DEPENDENCIES = sdl freetype
+endif
+
+
 SDL_TTF_CONF_OPTS = \
 	--without-x \
 	--with-freetype-prefix=$(STAGING_DIR)/usr \

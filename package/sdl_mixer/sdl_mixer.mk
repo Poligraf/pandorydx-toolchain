@@ -17,7 +17,39 @@ SDL_MIXER_LICENSE_FILES = COPYING
 SDL_MIXER_MAKE = $(MAKE1)
 
 SDL_MIXER_INSTALL_STAGING = YES
+
+ifeq ($(BR2_PACKAGE_SDL12_COMPAT),y)
+SDL_MIXER_DEPENDENCIES = sdl12-compat
+
+# The library target in this branch's Makefile.in lives inside the
+# "build" objects directory and is called libSDL_mixer.la (not a bare
+# top-level "libSDL_mixer.la"). Restricting the make target to this
+# also skips building playwave/playmus, which otherwise fail to link
+# because SDL_LIBS isn't reliably detected against sdl12-compat.
+SDL_MIXER_MAKE_OPTS = build/libSDL_mixer.la
+
+# The Makefile.in's default "install" target depends on "all" (which
+# pulls playwave/playmus back in), so both the staging and target
+# install steps must be restricted the same way as the build step.
+# install-bin (which installs playwave/playmus) is skipped entirely.
+# NOTE: setting *_OPTS replaces Buildroot's default "DESTDIR=... install"
+# invocation rather than appending to it, so DESTDIR must be included
+# here explicitly or install runs against the real system root.
+SDL_MIXER_INSTALL_STAGING_OPTS = DESTDIR=$(STAGING_DIR) install-hdrs install-lib
+SDL_MIXER_INSTALL_TARGET_OPTS = DESTDIR=$(TARGET_DIR) install-lib
+
+SDL_MIXER_CONF_ENV += \
+	CPPFLAGS="$(TARGET_CPPFLAGS) -I$(STAGING_DIR)/usr/include/SDL" \
+	LIBS="-L$(STAGING_DIR)/usr/lib -lSDL -lm" \
+	SDL_CFLAGS="-I$(STAGING_DIR)/usr/include/SDL" \
+	SDL_LIBS="-L$(STAGING_DIR)/usr/lib -lSDL"
+else
 SDL_MIXER_DEPENDENCIES = sdl
+
+SDL_MIXER_CONF_ENV += \
+	CPPFLAGS="$(TARGET_CPPFLAGS) -I$(STAGING_DIR)/usr/include/SDL" \
+	LIBS="-L$(STAGING_DIR)/usr/lib -lSDL -lm"
+endif
 
 # We're patching configure.in, so we need to autoreconf
 SDL_MIXER_AUTORECONF = YES

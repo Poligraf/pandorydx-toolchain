@@ -11,10 +11,19 @@ SDL_GFX_SITE = http://www.ferzkopp.net/Software/SDL_gfx-$(SDL_GFX_VERSION_MAJOR)
 SDL_GFX_LICENSE = Zlib
 SDL_GFX_LICENSE_FILES = COPYING LICENSE
 SDL_GFX_INSTALL_STAGING = YES
+
+ifeq ($(BR2_PACKAGE_SDL12_COMPAT),y)
+SDL_GFX_DEPENDENCIES = sdl12-compat
+
+SDL_GFX_CONF_ENV += \
+	CPPFLAGS="$(TARGET_CPPFLAGS) -I$(STAGING_DIR)/usr/include/SDL"
+
+else
 SDL_GFX_DEPENDENCIES = sdl
+endif
+
 SDL_GFX_CONF_OPTS = \
 	--with-sdl-prefix=$(STAGING_DIR)/usr \
-	--disable-sdltest \
 	--enable-static
 
 # Even though x86_64 processors support MMX, the MMX-specific assembly

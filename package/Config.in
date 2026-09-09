@@ -305,6 +305,7 @@ menu "Graphic libraries and applications (graphic/text)"
 menu "Pandora DX packages"
 	source "package/pandora-mali/Config.in"
 	source "package/gl4es/Config.in"
+	source "package/sdl12-compat/Config.in"
 endmenu
 
 comment "Graphic applications"

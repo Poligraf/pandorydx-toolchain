@@ -1,0 +1,28 @@
+#!/bin/sh
+SDL_CONFIG_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+prefix="$(CDPATH= cd -- "$SDL_CONFIG_DIR/.." && pwd)"
+exec_prefix="$prefix"
+case "$1" in
+	--version)
+		echo "1.2.64"
+		;;
+	--cflags)
+		echo "-I${prefix}/include/SDL -D_GNU_SOURCE=1 -D_REENTRANT"
+		;;
+	--libs)
+		echo "-L${exec_prefix}/lib -lSDL"
+		;;
+	--prefix)
+		echo "$prefix"
+		;;
+	--exec-prefix)
+		echo "$exec_prefix"
+		;;
+	--static-libs)
+		echo "-L${exec_prefix}/lib -lSDL"
+		;;
+	*)
+		echo "Usage: sdl-config [--version|--cflags|--libs|--prefix|--exec-prefix|--static-libs]" >&2
+		exit 1
+		;;
+esac

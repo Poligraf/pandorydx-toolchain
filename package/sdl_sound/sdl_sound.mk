@@ -10,7 +10,17 @@ SDL_SOUND_SITE = http://icculus.org/SDL_sound/downloads
 SDL_SOUND_LICENSE = LGPL-2.1+
 SDL_SOUND_LICENSE_FILES = COPYING
 SDL_SOUND_INSTALL_STAGING = YES
+ifeq ($(BR2_PACKAGE_SDL12_COMPAT),y)
+SDL_SOUND_DEPENDENCIES = sdl12-compat
+SDL_SOUND_CONF_ENV += \
+	CPPFLAGS="$(TARGET_CPPFLAGS) -I$(STAGING_DIR)/usr/include/SDL" \
+	LIBS="-L$(STAGING_DIR)/usr/lib -lSDL -lm"
+else
 SDL_SOUND_DEPENDENCIES = sdl
+endif
+
+
+
 SDL_SOUND_CONF_OPTS = \
 	--with-sdl-prefix=$(STAGING_DIR)/usr \
 	--with-sdl-exec-prefix=$(STAGING_DIR)/usr \
