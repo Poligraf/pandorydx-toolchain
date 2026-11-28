@@ -14,7 +14,8 @@ SDL2_MIXER_DEPENDENCIES = sdl2 host-pkgconf
 
 SDL2_MIXER_CONF_OPTS = \
 	--disable-fluidsynth \
-	--disable-music-mp3
+	--enable-music-mp3 \
+--enable-music-mp3-minimp3
 
 ifeq ($(BR2_PACKAGE_FLAC),y)
 SDL2_MIXER_CONF_OPTS += --enable-music-flac

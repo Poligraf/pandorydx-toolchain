@@ -1,0 +1,88 @@
+From: pandorydx-toolchain diagnostics
+Subject: [PATCH] sdl12-compat: call gl4es_pre_swap()/gl4es_post_swap() around SDL_GL_SwapBuffers
+
+gl4es built with NOX11+NOEGL (as in configs/pandorydx_defconfig) has no
+glXSwapBuffers().  With its default LIBGL_BEGINEND=1 it only *queues* the
+geometry of glBegin()/glEnd() and submits it from gl4es_flush(), which in that
+configuration is reachable only through the exported gl4es_pre_swap() hook.
+sdl12-compat swaps with a bare SDL_GL_SwapWindow(), so the triangle is submitted
+one frame late (into the next back buffer, where glClear wipes it) and a stale
+pending list can crash gl4es' destructor at exit.
+
+Look the hooks up in the global scope (same technique sdl12-compat already uses
+for GLEW/Cg detection) so this is a no-op for apps not linked to such a libGL.
+Set SDL12COMPAT_GL4ES_SWAP_HOOKS=0 to disable.
+
+Install as: package/sdl12-compat/0001-gl4es-swap-hooks.patch  (applies with -p1
+to release-1.2.64, the version the recipe fetches).
+---
+diff --git a/src/SDL12_compat.c b/src/SDL12_compat.c
+index 8d07936..1cd4cce 100644
+--- a/src/SDL12_compat.c
++++ b/src/SDL12_compat.c
+@@ -7826,10 +7826,56 @@ SDL_GL_GetAttribute(SDL12_GLattr attr, int* value)
+ }
+ 
+ 
++/* gl4es hooks
++ *
++ * gl4es built with NOX11+NOEGL (as in the pandorydx buildroot) has no
++ * glXSwapBuffers(). It batches glBegin()/glEnd() geometry ("pending" draws) and
++ * only submits it when gl4es_flush() runs, which in that configuration only
++ * happens from gl4es_pre_swap(). The program that owns the buffer swap -- us --
++ * must call gl4es_pre_swap() before and gl4es_post_swap() after swapping, or
++ * immediate-mode geometry is never drawn before the frame is presented (and the
++ * stale pending list can crash gl4es' destructor at exit).
++ *
++ * The symbols are looked up in the global scope, so this is a no-op unless the
++ * application is linked against such a libGL.  Disable with
++ * SDL12COMPAT_GL4ES_SWAP_HOOKS=0. */
++#ifdef __linux__
++typedef void (*GL4ESSwapHook_t)(void);
++static GL4ESSwapHook_t GL4ES_PreSwap = NULL;
++static GL4ESSwapHook_t GL4ES_PostSwap = NULL;
++static SDL_bool GL4ES_HooksResolved = SDL_FALSE;
++
++static void
++ResolveGL4ESSwapHooks(void)
++{
++    void *global_symbols;
++    GL4ES_HooksResolved = SDL_TRUE;
++    if (!SDL12Compat_GetHintBoolean("SDL12COMPAT_GL4ES_SWAP_HOOKS", SDL_TRUE)) {
++        return;
++    }
++    global_symbols = dlopen(NULL, RTLD_LOCAL|RTLD_NOW);
++    if (global_symbols != NULL) {
++        GL4ES_PreSwap = (GL4ESSwapHook_t) dlsym(global_symbols, "gl4es_pre_swap");
++        GL4ES_PostSwap = (GL4ESSwapHook_t) dlsym(global_symbols, "gl4es_post_swap");
++        dlclose(global_symbols);
++    }
++}
++#define GL4ES_PRE_SWAP() do { \
++    if (!GL4ES_HooksResolved) { ResolveGL4ESSwapHooks(); } \
++    if (GL4ES_PreSwap) { GL4ES_PreSwap(); } \
++} while (0)
++#define GL4ES_POST_SWAP() do { if (GL4ES_PostSwap) { GL4ES_PostSwap(); } } while (0)
++#else
++#define GL4ES_PRE_SWAP()
++#define GL4ES_POST_SWAP()
++#endif
++
+ DECLSPEC12 void SDLCALL
+ SDL_GL_SwapBuffers(void)
+ {
+     if (VideoWindow20) {
++        GL4ES_PRE_SWAP();
++
+         /* Some applications, e.g. Awesomenauts, play with glXMakeCurrent() behind our backs and break SwapBuffers() */
+         if (ForceGLSwapBufferContext) {
+             SDL20_GL_MakeCurrent(VideoWindow20, VideoGLContext20);
+@@ -7879,6 +7925,8 @@ SDL_GL_SwapBuffers(void)
+         } else {
+             SDL20_GL_SwapWindow(VideoWindow20);
+         }
++
++        GL4ES_POST_SWAP();
+     }
+ }
+ 

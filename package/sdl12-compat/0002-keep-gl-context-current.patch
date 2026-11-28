@@ -1,0 +1,62 @@
+From: pandorydx-toolchain diagnostics
+Subject: [PATCH 2/2] sdl12-compat: keep the GL context current on the SDL_SetVideoMode thread
+
+UnlockVideoRenderer() releases the GL context (SDL_GL_MakeCurrent(NULL, NULL)) after every
+renderer operation so that a background thread can render. For the usual single-threaded
+SDL 1.2 program that means SDL_RenderPresent() (eglSwapBuffers) is always immediately followed
+by eglMakeCurrent(EGL_NO_CONTEXT).  On the Rockchip Mali-400 blob (RK3128, KMSDRM/GBM) the frames
+after the first one then never reach the scanout buffer: software-surface SDL 1.2 programs stay
+black although every call returns success.
+
+Only release the context when running on a thread other than the one that called
+SDL_SetVideoMode().  SDL12COMPAT_RELEASE_GL_CONTEXT=1 restores the previous behaviour.
+
+Apply after 0001-gl4es-swap-hooks.patch:  package/sdl12-compat/0002-keep-gl-context-current.patch
+---
+diff --git a/src/SDL12_compat.c b/src/SDL12_compat.c
+index 1cd4cce..85ebc7b 100644
+--- a/src/SDL12_compat.c
++++ b/src/SDL12_compat.c
+@@ -1054,6 +1054,7 @@ static EventQueueType *EventQueueAvailable = NULL;
+ static unsigned long SetVideoModeThread = 0;
+ static SDL_bool VideoSurfaceUpdatedInBackgroundThread = SDL_FALSE;
+ static SDL_bool AllowThreadedDraws = SDL_FALSE;
++static SDL_bool ReleaseGLContextAlways = SDL_FALSE;  /* see UnlockVideoRenderer() */
+ static SDL_bool AllowThreadedPumps = SDL_FALSE;
+ static SDL_bool WantCompatibilityAudioCVT = SDL_FALSE;
+ static SDL_bool PreserveDestinationAlpha = SDL_TRUE;
+@@ -2351,6 +2352,7 @@ Init12Video(void)
+ 
+     AllowThreadedDraws = SDL12Compat_GetHintBoolean("SDL12COMPAT_ALLOW_THREADED_DRAWS", SDL_TRUE);
+     AllowThreadedPumps = SDL12Compat_GetHintBoolean("SDL12COMPAT_ALLOW_THREADED_PUMPS", SDL_TRUE);
++    ReleaseGLContextAlways = SDL12Compat_GetHintBoolean("SDL12COMPAT_RELEASE_GL_CONTEXT", SDL_FALSE);
+ 
+     WantScaleMethodNearest = (scale_method_env && !SDL20_strcmp(scale_method_env, "nearest")) ? SDL_TRUE : SDL_FALSE;
+ 
+@@ -2624,6 +2626,7 @@ Quit12Video(void)
+ 
+     AllowThreadedDraws = SDL_FALSE;
+     AllowThreadedPumps = SDL_FALSE;
++    ReleaseGLContextAlways = SDL_FALSE;
+ 
+     if (EventQueueMutex) {
+         SDL20_DestroyMutex(EventQueueMutex);
+@@ -5862,8 +5865,17 @@ LockVideoRenderer(void)
+ static void
+ UnlockVideoRenderer(void)
+ {
++    /* Releasing the GL context after every renderer call (see the long comment above) lets
++     * a background thread use the renderer, but it means every SDL_RenderPresent() (an
++     * eglSwapBuffers) is immediately followed by eglMakeCurrent(EGL_NO_CONTEXT). On the
++     * Rockchip Mali-400 blob driving a GBM/KMSDRM window this loses every frame after the
++     * first, so SDL 1.2 software surfaces stay black. Only release the context when we
++     * are NOT on the thread that called SDL_SetVideoMode(), which is what a threaded
++     * renderer needs; set SDL12COMPAT_RELEASE_GL_CONTEXT=1 to get the old behaviour. */
+     if ((VideoRenderer20 != NULL) && (SDL20_GL_GetCurrentContext() != NULL)) {
+-        SDL20_GL_MakeCurrent(NULL, NULL);
++        if (ReleaseGLContextAlways || (SDL20_ThreadID() != SetVideoModeThread)) {
++            SDL20_GL_MakeCurrent(NULL, NULL);
++        }
+     }
+     SDL20_UnlockMutex(VideoRendererLock);
+ }

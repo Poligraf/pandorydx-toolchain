@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-SDL12_COMPAT_VERSION = 1.2.64
+SDL12_COMPAT_VERSION = 1.2.64 
 SDL12_COMPAT_SITE = $(call github,libsdl-org,sdl12-compat,release-$(SDL12_COMPAT_VERSION))
 SDL12_COMPAT_LICENSE = Zlib
 SDL12_COMPAT_LICENSE_FILES = LICENSE.txt
